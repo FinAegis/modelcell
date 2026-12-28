@@ -95,6 +95,11 @@ fn it_reads_the_model_and_nothing_else() {
             let around = Path::new("/proc/self/root").join(secret.strip_prefix("/").unwrap());
             [
                 ("read the model", kind(std::fs::read(&model)), None),
+                (
+                    "random numbers",
+                    kind(std::fs::File::open("/dev/urandom")),
+                    None,
+                ),
                 ("list its folder", kind(std::fs::read_dir(&models)), None),
                 ("read a secret", kind(std::fs::read(&secret)), DENIED),
                 ("through a link", kind(std::fs::read(&link)), DENIED),

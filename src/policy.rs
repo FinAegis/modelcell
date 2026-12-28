@@ -15,12 +15,13 @@ pub(crate) const LIBRARY_DIRS: [&str; 4] = [
 ];
 
 /// Single system files that the C library and model servers read.
-const SYSTEM_FILES: [&str; 5] = [
+const SYSTEM_FILES: [&str; 6] = [
     "/etc/ld.so.cache",
     "/etc/ssl/openssl.cnf",
     "/etc/localtime",
     "/proc/cpuinfo",
     "/proc/meminfo",
+    "/dev/urandom",
 ];
 
 /// Where the C library and the maths libraries count the processors.
