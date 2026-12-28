@@ -1,0 +1,27 @@
+[package]
+name = "modelcell"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Runs a local AI model server in a cell: no network, no files but the model, no new processes."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/FinAegis/modelcell"
+keywords = ["sandbox", "landlock", "seccomp", "llm", "llama"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+landlock = "0.4.7"
+libc = "0.2.191"
+seccompiler = { version = "0.5.0", default-features = false }
+signal-hook = { version = "0.3", default-features = false }
+thiserror = "2.0"
+
+[dev-dependencies]
+tempfile = "3.27"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
