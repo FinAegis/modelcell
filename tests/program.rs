@@ -28,11 +28,22 @@ fn files_beside_the_program_stay_closed() {
     std::fs::copy("/bin/cat", &program).unwrap();
     std::fs::write(dir.path().join("libggml.so"), "library").unwrap();
     std::fs::write(dir.path().join("key"), "hidden").unwrap();
+    let elsewhere = tempfile::tempdir().unwrap();
+    std::fs::write(elsewhere.path().join("libkey.so"), "hidden").unwrap();
+    for (link, target) in [
+        ("libinside.so", dir.path().join("key")),
+        ("liboutside.so", elsewhere.path().join("libkey.so")),
+        ("libgood.so", dir.path().join("libggml.so")),
+    ] {
+        std::os::unix::fs::symlink(target, dir.path().join(link)).unwrap();
+    }
     let output = Command::new(MODELCELL)
         .args(["run", "--"])
         .arg(&program)
-        .arg(dir.path().join("libggml.so"))
-        .arg(dir.path().join("key"))
+        .args(
+            ["libgood.so", "key", "libinside.so", "liboutside.so"]
+                .map(|name| dir.path().join(name)),
+        )
         .output()
         .unwrap();
     assert_eq!(output.stdout, b"library");

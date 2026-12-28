@@ -1,6 +1,7 @@
 //! `modelcell run`: starts itself again, and that second process confines
 //! itself and becomes the program.
 
+use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::io;
 use std::net::TcpListener;
@@ -278,13 +279,14 @@ fn libraries_beside(program: &Path) -> Option<(PathBuf, Vec<PathBuf>)> {
     let files: Vec<PathBuf> = std::fs::read_dir(dir)
         .ok()?
         .flatten()
-        .filter(|e| {
-            let name = e.file_name();
-            let name = name.to_string_lossy();
-            name.starts_with("lib") && name.contains(".so")
-        })
         .map(|e| e.path())
-        .filter(|p| p.is_file())
+        .filter(|p| is_library(p))
+        // A link must lead to a library in the same folder: in a downloaded
+        // folder it could lead to a key of the person.
+        .filter_map(|p| std::fs::canonicalize(p).ok())
+        .filter(|p| p.is_file() && p.parent() == Some(dir) && is_library(p))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
         .collect();
     files
         .iter()
@@ -293,6 +295,13 @@ fn libraries_beside(program: &Path) -> Option<(PathBuf, Vec<PathBuf>)> {
                 .is_some_and(|n| n.to_string_lossy().starts_with("libggml"))
         })
         .then(|| (dir.to_path_buf(), files))
+}
+
+fn is_library(path: &Path) -> bool {
+    path.file_name().is_some_and(|name| {
+        let name = name.to_string_lossy();
+        name.starts_with("lib") && name.contains(".so")
+    })
 }
 
 fn has_socket(arg: &OsStr) -> bool {
